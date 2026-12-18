@@ -90,7 +90,7 @@ struct Workspace {
     }
 }
 
-@Suite("Image I/O on generated images")
+@Suite("Image I/O on generated images", .serialized)
 struct SystemImageStoreTests {
 
     @Test(
