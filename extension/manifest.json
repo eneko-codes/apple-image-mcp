@@ -1,0 +1,102 @@
+{
+  "manifest_version": "0.3",
+  "name": "apple-image-mcp",
+  "display_name": "Image",
+  "version": "1.0.0",
+  "description": "Image I/O on your Mac: read properties and metadata, view, convert, thumbnail, edit metadata, build sequences and spatial photos",
+  "long_description": "A local MCP server written in Swift on Apple's Image I/O framework. Reading: type identifiers, property dictionaries (Exif, GPS, TIFF, IPTC, maker notes, animation timing), XMP-style metadata tags and sidecars, auxiliary data such as depth and gain maps, and a viewer that returns one scaled image. Writing: conversion between the types this Mac can encode, thumbnails, lossless metadata, orientation and date edits for the types Image I/O can copy, metadata removal that re-reads its result and fails if anything requested remains, XMP export, animated and multi-image sequences, and stereo HEIC spatial photos.\n\nEvery tool that writes makes a new file in ~/Downloads, never replaces an existing file and never touches its source. Each reads its result back and refuses when what was asked is not there.\n\nThe server reads images in ~/Desktop, ~/Documents, ~/Downloads, ~/Pictures and ~/Code and creates new files only in ~/Downloads, fixed by the macOS App Sandbox. macOS asks for permission the first time a call reaches Desktop, Documents or Downloads. Image I/O has no crop, rotation or filters, and reads many types it cannot write (WebP, JPEG XL, camera RAW).\n\nNot affiliated with or endorsed by Apple Inc.",
+  "author": {
+    "name": "eneko-codes",
+    "url": "https://github.com/eneko-codes"
+  },
+  "homepage": "https://github.com/eneko-codes/apple-image-mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/eneko-codes/apple-image-mcp"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "keywords": [
+    "image",
+    "imageio",
+    "heic",
+    "metadata",
+    "macos"
+  ],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/apple-image-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/server/apple-image-mcp",
+      "env": {}
+    }
+  },
+  "tools": [
+    {
+      "name": "image_status",
+      "description": "Reports the folders this server reads, the one it creates files in, and the program's path. Opens no folder."
+    },
+    {
+      "name": "image_list_type_identifiers",
+      "description": "Lists the type identifiers Image I/O reads and writes on this Mac, one page at a time."
+    },
+    {
+      "name": "image_get_properties",
+      "description": "Reads the property dictionaries of one image file (Exif, GPS, TIFF, IPTC, maker, DNG, animation timing, groups) through a window of text."
+    },
+    {
+      "name": "image_list_metadata_tags",
+      "description": "Lists the XMP-style metadata tags of one image or of an .xmp sidecar, one page at a time. A value or qualifier list that a page clips is read whole with item."
+    },
+    {
+      "name": "image_view",
+      "description": "Decodes one image and returns it scaled to at most 1568 pixels and 1 MB."
+    },
+    {
+      "name": "image_list_auxiliary_data",
+      "description": "Lists the depth, disparity, matte and gain-map data one image carries, with descriptions and sizes."
+    },
+    {
+      "name": "image_convert",
+      "description": "Re-encodes the chosen images of a file into a new file of another type, with Image I/O's destination options."
+    },
+    {
+      "name": "image_create_thumbnail",
+      "description": "Makes a thumbnail of one image and writes it as a new file."
+    },
+    {
+      "name": "image_set_metadata",
+      "description": "Writes metadata tags into a new copy of an image without re-encoding, and reads the result back to check them."
+    },
+    {
+      "name": "image_set_orientation",
+      "description": "Writes the orientation tag into a new copy of an image without re-encoding; pixels are not rotated."
+    },
+    {
+      "name": "image_set_date_time",
+      "description": "Writes a capture date into a new copy of an image without re-encoding."
+    },
+    {
+      "name": "image_remove_metadata",
+      "description": "Re-encodes an image into a new copy with chosen metadata removed, and fails if any of it remains."
+    },
+    {
+      "name": "image_export_xmp",
+      "description": "Writes the metadata of one image as a new .xmp sidecar file."
+    },
+    {
+      "name": "image_create_sequence",
+      "description": "Writes several images as the frames of one new GIF, animated PNG, HEICS or multi-image file."
+    },
+    {
+      "name": "image_create_spatial_photo",
+      "description": "Packages a left and a right image as one stereo HEIC spatial photo with the camera intrinsics given."
+    }
+  ],
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": [
+      "darwin"
+    ]
+  }
+}
