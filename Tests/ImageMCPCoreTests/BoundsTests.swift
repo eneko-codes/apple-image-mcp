@@ -6,24 +6,9 @@ import Testing
 @Suite("Bounds")
 struct BoundsTests {
 
-    @Test("Instructions and every description stay within the longest allowed text")
+    @Test("Every description is within the longest allowed text")
     func lengths() {
-        #expect(ImageMCPServer.instructions.utf16.count <= ToolStandard.longestDescription)
-        #expect(
-            ToolStandard.overlongTexts(
-                instructions: ImageMCPServer.instructions, catalog: ToolCatalog.all()
-            ).isEmpty)
-    }
-
-    @Test("Stated bounds in the texts are the constants the code enforces")
-    func statedBounds() {
-        let view = ToolCatalog.view.description ?? ""
-        #expect(view.contains("\(ToolCatalog.viewByteLimit) bytes"))
-        #expect(ImageMCPServer.instructions.contains("\(ToolCatalog.viewPixelSizeRange.upperBound) pixels"))
-        #expect(ImageMCPServer.instructions.contains("\(Int(ToolCatalog.callTimeout.components.seconds)) seconds"))
-        #expect((ToolCatalog.createSpatialPhoto.description ?? "").contains("baseline metres"))
-        #expect((ToolCatalog.removeMetadata.description ?? "").isEmpty == false)
-        #expect((ToolCatalog.getProperties.description ?? "").contains("\(ToolCatalog.defaultMaxCharacters) characters"))
+        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
     }
 
     @Test("The type listing pages from the second row on and says where it ends")

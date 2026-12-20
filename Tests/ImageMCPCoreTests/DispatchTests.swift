@@ -170,6 +170,23 @@ struct DispatchTests {
         #expect(!result.isError && store.lastDateTime == "2021:05:06 07:08:09")
     }
 
+    @Test("image_remove_metadata refuses a name that does not match the file and writes nothing")
+    func removeMetadataNameMismatch() async {
+        let store = FakeImageStore()
+        let tools = scopedTools(store)
+        let arguments: [String: Value] = [
+            "path": "\(pictures)/a.jpg", "output_path": "\(output)/b.jpg", "expected_name": "other.jpg",
+            "dictionaries": ["{GPS}"],
+        ]
+        let wrong = await call(tools, "image_remove_metadata", arguments)
+        #expect(wrong.isError && wrong.text.contains("other.jpg") && wrong.text.contains("a.jpg"))
+        #expect(store.lastRemoval == nil)
+        var missing = arguments
+        missing["expected_name"] = nil
+        let absent = await tools.handle(ToolCall(name: "image_remove_metadata", arguments: missing))
+        #expect(absent.isError && absent.text.contains("expected_name"))
+    }
+
     @Test("image_remove_metadata needs something to remove and only names in braces")
     func removeMetadata() async throws {
         let store = FakeImageStore()

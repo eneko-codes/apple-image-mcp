@@ -23,7 +23,7 @@ No network. No Finder. No Apple events. Image I/O only, with no third-party libr
 | `image_set_metadata` | create | Writes metadata tags into a new copy of an image without re-encoding, and reads the result back to check them. |
 | `image_set_orientation` | create | Writes the orientation tag into a new copy of an image without re-encoding; pixels are not rotated. |
 | `image_set_date_time` | create | Writes a capture date into a new copy of an image without re-encoding. |
-| `image_remove_metadata` | create | Re-encodes an image into a new copy with chosen metadata removed, and fails if any of it remains. |
+| `image_remove_metadata` | create | Re-encodes an image into a new copy with chosen metadata removed, and fails if any of it remains. It takes `expected_name`, the file name of the source, and writes nothing when it differs. |
 | `image_export_xmp` | create | Writes the metadata of one image as a new .xmp sidecar file. |
 | `image_create_sequence` | create | Writes several images as the frames of one new GIF, animated PNG, HEICS or multi-image file. |
 | `image_create_spatial_photo` | create | Packages a left and a right image as one stereo HEIC spatial photo with the camera intrinsics given. |

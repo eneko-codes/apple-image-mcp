@@ -150,6 +150,14 @@ func scopedTools(_ store: FakeImageStore = FakeImageStore()) -> ImageTools {
     ImageTools(store: store, log: { _ in })
 }
 
+func namingItsSource(_ name: String, _ arguments: [String: Value]) -> [String: Value] {
+    var given = arguments
+    if name == ToolCatalog.removeMetadataName, given["expected_name"] == nil, let path = given["path"]?.stringValue {
+        given["expected_name"] = .string(URL(fileURLWithPath: path).lastPathComponent)
+    }
+    return given
+}
+
 func call(_ tools: ImageTools, _ name: String, _ arguments: [String: Value]) async -> ToolOutput {
-    await tools.handle(ToolCall(name: name, arguments: arguments))
+    await tools.handle(ToolCall(name: name, arguments: namingItsSource(name, arguments)))
 }

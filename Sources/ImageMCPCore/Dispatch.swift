@@ -401,6 +401,11 @@ public struct ImageTools: ToolHandler {
 
     private func removeMetadata(_ arguments: Arguments) throws -> String {
         let path = try readPath(arguments)
+        let expected = try arguments.requiredString("expected_name")
+        let present = URL(fileURLWithPath: path.path).lastPathComponent
+        guard expected.trimmingCharacters(in: .whitespaces)
+            .compare(present.trimmingCharacters(in: .whitespaces), options: .caseInsensitive) == .orderedSame
+        else { throw ToolError.nameMismatch(expected: expected, present: present) }
         let output = try writePath(arguments, sources: [path])
         let names = try arguments.optionalArray("dictionaries") ?? []
         guard ToolCatalog.dictionaryCountRange.contains(names.count) || names.isEmpty else {
@@ -432,7 +437,9 @@ public struct ImageTools: ToolHandler {
             request: RemovalRequest(
                 dictionaries: dictionaries, excludeGPS: excludeGPS, excludeXMP: excludeXMP),
             to: output)
-        return format.receipt(receipt, notices: arguments.notices)
+        let reencoded =
+            "The image was re-encoded, so the pixels of a lossy type may differ from the source's. Location data held in a maker note or in custom XMP is not filtered."
+        return format.receipt(receipt, notices: arguments.notices + [reencoded])
     }
 
     private func exportXMP(_ arguments: Arguments) throws -> String {

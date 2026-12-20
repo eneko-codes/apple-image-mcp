@@ -34,63 +34,63 @@
   "tools": [
     {
       "name": "image_status",
-      "description": "Reports the folders this server reads, the one it creates files in, and the program's path. Opens no folder."
+      "description": "Shows the folders this server reads, the one it creates files in, and the program's path."
     },
     {
       "name": "image_list_type_identifiers",
-      "description": "Lists the type identifiers Image I/O reads and writes on this Mac, one page at a time."
+      "description": "Lists the image type identifiers this Mac can read and write."
     },
     {
       "name": "image_get_properties",
-      "description": "Reads the property dictionaries of one image file (Exif, GPS, TIFF, IPTC, maker, DNG, animation timing, groups) through a window of text."
+      "description": "Reads the property dictionaries of an image file: Exif, GPS, TIFF, IPTC and the rest."
     },
     {
       "name": "image_list_metadata_tags",
-      "description": "Lists the XMP-style metadata tags of one image or of an .xmp sidecar, one page at a time. A value or qualifier list that a page clips is read whole with item."
+      "description": "Lists the XMP metadata tags of an image, or of an .xmp sidecar file."
     },
     {
       "name": "image_view",
-      "description": "Decodes one image and returns it scaled to at most 1568 pixels and 1 MB."
+      "description": "Shows one image of a file, scaled down to fit a size the client can take."
     },
     {
       "name": "image_list_auxiliary_data",
-      "description": "Lists the depth, disparity, matte and gain-map data one image carries, with descriptions and sizes."
+      "description": "Lists the auxiliary data an image carries: depth, disparity, mattes and gain maps."
     },
     {
       "name": "image_convert",
-      "description": "Re-encodes the chosen images of a file into a new file of another type, with Image I/O's destination options."
+      "description": "Writes a new file that re-encodes the chosen images of a file as another type, leaving the source as it is."
     },
     {
       "name": "image_create_thumbnail",
-      "description": "Makes a thumbnail of one image and writes it as a new file."
+      "description": "Writes a thumbnail of an image as a new file of the given type, leaving the source as it is."
     },
     {
       "name": "image_set_metadata",
-      "description": "Writes metadata tags into a new copy of an image without re-encoding, and reads the result back to check them."
+      "description": "Writes a new copy of an image with metadata tags set, without re-encoding its pixels."
     },
     {
       "name": "image_set_orientation",
-      "description": "Writes the orientation tag into a new copy of an image without re-encoding; pixels are not rotated."
+      "description": "Writes a new copy of an image with its orientation tag set; the pixels are not rotated."
     },
     {
       "name": "image_set_date_time",
-      "description": "Writes a capture date into a new copy of an image without re-encoding."
+      "description": "Writes a new copy of an image with its capture date set, without re-encoding."
     },
     {
       "name": "image_remove_metadata",
-      "description": "Re-encodes an image into a new copy with chosen metadata removed, and fails if any of it remains."
+      "description": "Writes a new copy of an image with chosen metadata removed, re-encoding its pixels."
     },
     {
       "name": "image_export_xmp",
-      "description": "Writes the metadata of one image as a new .xmp sidecar file."
+      "description": "Writes the metadata of an image as a new .xmp sidecar file."
     },
     {
       "name": "image_create_sequence",
-      "description": "Writes several images as the frames of one new GIF, animated PNG, HEICS or multi-image file."
+      "description": "Writes a new file holding the primary image of each source file as one frame."
     },
     {
       "name": "image_create_spatial_photo",
-      "description": "Packages a left and a right image as one stereo HEIC spatial photo with the camera intrinsics given."
+      "description": "Writes a stereo HEIC spatial photo from a left-eye and a right-eye image of equal pixel size."
     }
   ],
   "compatibility": {
