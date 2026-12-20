@@ -3,7 +3,7 @@ import Foundation
 public enum ImageMCPServer {
 
     public static let name = "apple-image-mcp"
-    public static let version = "2.0.0"
+    public static let version = "2.0.1"
 
     public static func run(store: any ImageStore = SystemImageStore()) async {
         Diagnostics.started(version: version)
