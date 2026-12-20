@@ -12,6 +12,7 @@ public enum ToolError: Error, Equatable {
     case typeNotCopyable(type: String, detail: String)
     case extensionMismatch(output: String, type: String, extensions: [String])
     case notApplied(items: [String])
+    case nameMismatch(expected: String, present: String)
     case remains(items: [String])
     case macOSRefused(path: String, writing: Bool)
     case filePermissionRefused(path: String, writing: Bool)
@@ -67,7 +68,8 @@ public enum ToolError: Error, Equatable {
         case .typeNotCopyable(let type, let detail):
             return """
                 Image I/O cannot rewrite the metadata of a '\(ToolStandard.echo(type))' file \
-                without re-encoding it: \(ToolStandard.echo(detail)) \
+                without re-encoding it: \(ToolStandard.echo(detail)) Only JPEG, PNG, TIFF, PSD and HEIC \
+                are copied this way. \
                 image_convert writes a re-encoded copy with the metadata options it takes; \
                 image_remove_metadata re-encodes while removing.
                 """
@@ -78,6 +80,12 @@ public enum ToolError: Error, Equatable {
                 output_path '\(ToolStandard.echo(output))' does not end in an extension of \
                 '\(ToolStandard.echo(type))' (\(accepted)). Name the file with one of them so \
                 that it opens as what it is.
+                """
+
+        case .nameMismatch(let expected, let present):
+            return """
+                expected_name is '\(ToolStandard.echo(expected))' but the file at path is named \
+                '\(ToolStandard.echo(present))'. Nothing was changed: check path, or pass the name the file has.
                 """
 
         case .notApplied(let items):

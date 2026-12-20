@@ -78,7 +78,7 @@ struct Workspace {
     }
 
     func run(_ tool: String, _ arguments: [String: Value]) async -> ToolOutput {
-        await tools.handle(ToolCall(name: tool, arguments: arguments))
+        await tools.handle(ToolCall(name: tool, arguments: namingItsSource(tool, arguments)))
     }
 
     func facts(_ path: String) -> (type: String?, count: Int, properties: [String: Any]) {
