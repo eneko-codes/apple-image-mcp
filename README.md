@@ -78,7 +78,6 @@ Not exercised, because the fixtures were small generated images and no camera fi
 - Camera files, maker notes, multi-image camera HEIC and RAW decoding.
 - Animated AVIF, and the `EncodeRequest` values `ToSDR` and `ToISOHDR` (only `ToISOGainmap` was run, on HEIC).
 - Auxiliary data other than disparity.
-- CI on Xcode 27.2.
 
 ## Development
 
