@@ -21,28 +21,41 @@ public struct ImageTools: ToolHandler {
     public func handle(_ parameters: ToolCall) async -> ToolOutput {
         let started = ContinuousClock.now
         let objects = Self.files(in: parameters.arguments)
-        let outcome = await Deadline.run(within: timeout) {
-            do {
-                return Result<ToolOutput, any Error>.success(try run(parameters))
-            } catch {
-                return .failure(error)
+        let trail = FinderAlias.Trail()
+        let outcome = await FinderAlias.$trail.withValue(trail) {
+            await Deadline.run(within: timeout) {
+                do {
+                    return Result<ToolOutput, any Error>.success(try run(parameters))
+                } catch {
+                    return .failure(error)
+                }
             }
         }
         switch outcome {
         case .success(var output)?:
             output.objects = objects
             output.count = objects.count
-            return output
+            return Self.saying(trail.notices, in: output)
         case .failure(let error)?:
-            return failure(error, tool: parameters.name, since: started, objects: objects)
+            return Self.saying(
+                trail.notices, in: failure(error, tool: parameters.name, since: started, objects: objects))
         case nil:
             let writes =
                 ToolCatalog.all().first { $0.name == parameters.name }?.annotations.readOnlyHint
                 != true
-            return failure(
-                ToolError.timedOut(seconds: Int(timeout.components.seconds), writes: writes),
-                tool: parameters.name, since: started, objects: objects)
+            return Self.saying(
+                trail.notices,
+                in: failure(
+                    ToolError.timedOut(seconds: Int(timeout.components.seconds), writes: writes),
+                    tool: parameters.name, since: started, objects: objects))
         }
+    }
+
+    private static func saying(_ notices: [String], in output: ToolOutput) -> ToolOutput {
+        guard case .text(let text)? = output.content.first else { return output }
+        var said = output
+        said.content[0] = .text(ToolStandard.withNotices(notices, text))
+        return said
     }
 
     static let pathArguments: Set<String> = ["path", "output_path", "left", "right"]

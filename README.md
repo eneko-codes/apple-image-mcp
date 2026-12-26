@@ -44,6 +44,8 @@ Image I/O options keep Apple's constant names without their `kCGImage` prefix an
 
 The server runs inside the macOS App Sandbox, and the sandbox, not the server's own code, decides which files it can reach. It has no setting for folders.
 
+A Finder alias given as an image or a folder is followed to its original, and the result says so. An original that is gone or that the server cannot read fails the call. An alias that already stands at `output_path` is never followed, so nothing is written through it.
+
 - It can read `~/Desktop`, `~/Documents`, `~/Downloads`, `~/Pictures` and `~/Code`.
 - It creates new files only in `~/Downloads`, through the standard entitlement `com.apple.security.files.downloads.read-write`. `~/Pictures` is read through `com.apple.security.assets.pictures.read-only`; Desktop, Documents and Code are read-only home-relative exceptions.
 - It never overwrites or deletes a file, and never changes its source.
