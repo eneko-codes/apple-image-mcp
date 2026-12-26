@@ -23,11 +23,13 @@ public struct ImageTools: ToolHandler {
         let objects = Self.files(in: parameters.arguments)
         let trail = FinderAlias.Trail()
         let outcome = await FinderAlias.$trail.withValue(trail) {
-            await Deadline.run(within: timeout) {
-                do {
-                    return Result<ToolOutput, any Error>.success(try run(parameters))
-                } catch {
-                    return .failure(error)
+            await ToolStandard.$noticesAddedLater.withValue({ trail.notices }) {
+                await Deadline.run(within: timeout) {
+                    do {
+                        return Result<ToolOutput, any Error>.success(try run(parameters))
+                    } catch {
+                        return .failure(error)
+                    }
                 }
             }
         }
