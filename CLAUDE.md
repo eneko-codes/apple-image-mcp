@@ -10,8 +10,6 @@ Tests and checks use images generated in a temporary folder or a folder made for
 
 A local MCP server (Swift 6, stdio transport, macOS 27 or later) over Image I/O: `CGImageSource`, `CGImageDestination`, `CGImageMetadata` and the property constants. No network, no Apple events, **no third-party dependency**: `Package.swift` lists none, and the MCP protocol (JSON-RPC over stdio) is `MCPServer.swift` over Foundation.
 
-`MCPServer.swift`, `Value.swift`, `ToolStandard.swift`, `UserHome.swift`, `scripts/check-sandbox.sh` and the tests `MCPProtocolTests.swift`, `ToolStandardTests.swift` and `UserHomeTests.swift` are identical in every one of the owner's MCP servers (the tests differ only in their `@testable import`). A change to one is made to every copy in the same piece of work.
-
 ## Native surface
 
 Used: type identifiers, source properties and metadata, thumbnails, auxiliary data info, destinations with `AddImageFromSource`, `AddImage`, `SetProperties`, `CopyImageSource`, `CGImageMetadata` tags and namespaces, XMP packets.
@@ -49,8 +47,8 @@ HEIC and AVIF encoding needs the system's image services: run `swift test` outsi
 
 ## Packaging
 
-`extension/manifest.json`, `Resources/Info.plist` and `ImageMCPServer.version` carry the version and must agree; `VersionTests` checks them. The manifest `tools` list must match `ToolCatalog`. The icon is the server's own: `Resources/icon.icon` rendered by Icon Composer's `ictool` to `Resources/icon.png` at 512 pixels. Apple silicon only: `pack.sh` refuses any other architecture. Releases carry source only; never attach or publish a signed binary.
+`extension/manifest.json`, `Resources/Info.plist` and `ImageMCPServer.version` carry the version and must agree; `VersionTests` checks them. The manifest `tools` list must match `ToolCatalog`. The icon is the server's own: `Resources/icon.icon` rendered by Icon Composer's `ictool` to `Resources/icon.png` at 512 pixels. Apple silicon only: `pack.sh` refuses any other architecture.
 
 ## Diagnostics
 
-Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`. Log a fixed event, the tool name, the error's kind and a duration; never an argument, a path or a result. The per-call log is `CallLog`.
+Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`. The per-call log is `CallLog`.
