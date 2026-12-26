@@ -28,12 +28,24 @@ public struct PathScope: Sendable {
         return String(path.dropLast())
     }
 
+    private func followingAliases(_ path: String, includingLast: Bool = true) throws -> String {
+        let expanded = UserHome.expandingTilde(in: path)
+        guard expanded.hasPrefix("/") else { return path }
+        do {
+            return try FinderAlias.following(
+                URL(fileURLWithPath: expanded).standardizedFileURL.path, includingLast: includingLast
+            ) { store.probe($0) == .reachable }
+        } catch let problem as FinderAlias.Problem {
+            throw ToolError.aliasNotFollowed(problem)
+        }
+    }
+
     public func resolve(_ raw: String, argument: String = "path") throws -> ScopedPath {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             throw ToolError.badArgument(name: argument, reason: "it is empty")
         }
-        let path = Self.normalise(try store.canonicalise(trimmed).path)
+        let path = Self.normalise(try store.canonicalise(try followingAliases(trimmed)).path)
         switch store.probe(path) {
         case .reachable: return ScopedPath(path: path)
         case .missing: throw ToolError.notFound(path: path)
@@ -47,7 +59,8 @@ public struct PathScope: Sendable {
         guard !trimmed.isEmpty else {
             throw ToolError.badArgument(name: "output_path", reason: "it is empty")
         }
-        return WriteScopedPath(path: Self.normalise(try store.canonicalise(trimmed).path))
+        let followed = try followingAliases(trimmed, includingLast: false)
+        return WriteScopedPath(path: Self.normalise(try store.canonicalise(followed).path))
     }
 
     public func requireDistinct(_ output: WriteScopedPath, from sources: [ScopedPath]) throws {
