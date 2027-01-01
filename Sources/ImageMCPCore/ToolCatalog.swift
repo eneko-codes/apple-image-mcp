@@ -85,6 +85,7 @@ public enum ToolCatalog {
 
     public static func all() -> [Tool] {
         [
+            ChosenFolders.tool(prefix: "image"),
             status, listTypeIdentifiers, getProperties, listMetadataTags, view,
             listAuxiliaryData, convert, createThumbnail, setMetadata, setOrientation, setDateTime,
             removeMetadata, exportXMP, createSequence, createSpatialPhoto,
@@ -157,7 +158,7 @@ public enum ToolCatalog {
 
     private static let pathHelp = "Absolute path of an image file, or one starting with ~."
 
-    private static let outputPathHelp = "Path of the new file, inside ~/Downloads; nothing may exist there yet."
+    private static let outputPathHelp = "Path of the new file; nothing may exist there yet."
 
     private static let indexHelp = "Index of the image within the file, counted from 0; omitted, the primary image."
 
@@ -181,7 +182,7 @@ public enum ToolCatalog {
     static let status = Tool(
         name: statusName,
         title: "Image folders and permissions",
-        description: "Shows the folders this server reads, the one it creates files in, and the program's path.",
+        description: "Shows the folders the person chose for this server, and the program's path.",
         inputSchema: object(properties: [:]),
         annotations: readAnnotations, effect: .read, on: "folder")
 
@@ -391,7 +392,7 @@ public enum ToolCatalog {
             properties: [
                 "path": string(pathHelp),
                 "index": integer(indexHelp, range: imageIndexRange),
-                "output_path": string("Path of the new .xmp file, inside ~/Downloads; nothing may exist there yet."),
+                "output_path": string("Path of the new .xmp file; nothing may exist there yet."),
             ], required: ["path", "output_path"]),
         annotations: writeAnnotations, effect: .create, on: "image file")
 
@@ -421,7 +422,7 @@ public enum ToolCatalog {
             properties: [
                 "left": string("Left-eye image. " + pathHelp),
                 "right": string("Right-eye image. " + pathHelp),
-                "output_path": string("Path of the new .heic file, inside ~/Downloads; nothing may exist there yet."),
+                "output_path": string("Path of the new .heic file; nothing may exist there yet."),
                 "baseline": number("Distance between the two cameras in metres.", range: baselineRange),
                 "Intrinsics": list(
                     "The 3×3 camera intrinsics matrix in row order, in pixels.",

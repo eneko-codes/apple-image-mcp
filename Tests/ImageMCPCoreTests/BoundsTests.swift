@@ -108,10 +108,9 @@ struct BoundsTests {
         #expect(output.text.hasPrefix("Cut at \(ToolStandard.longestResult) of "))
     }
 
-    @Test("A status result names the folders and the limits")
+    @Test("A status result names the limits")
     func status() async {
         let result = await call(scopedTools(), "image_status", [:])
-        #expect(result.text.contains("Folders:") && result.text.contains("~/Downloads"))
         #expect(result.text.contains("\(ToolCatalog.viewByteLimit) bytes"))
     }
 
