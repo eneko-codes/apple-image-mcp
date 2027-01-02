@@ -60,7 +60,7 @@ Every call is logged to `~/Library/Logs/codes.eneko.mcp/apple-image-mcp-<date>.j
 
 ## Install
 
-An Apple silicon Mac on macOS 27 or later, and Xcode 27 (Swift 6) to build.
+An Apple silicon Mac on macOS 27.3 or later, and Xcode 27 (Swift 6) to build.
 
 ```bash
 ./scripts/pack.sh

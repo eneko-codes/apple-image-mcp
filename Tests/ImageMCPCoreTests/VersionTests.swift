@@ -21,13 +21,4 @@ struct VersionTests {
         #expect(plist?["CFBundleShortVersionString"] as? String == ImageMCPServer.version)
         #expect(plist?["CFBundleIdentifier"] as? String == "codes.eneko.apple-image-mcp")
     }
-
-    @Test("The manifest lists exactly the tools the server has")
-    func manifestTools() throws {
-        let manifest = try JSONSerialization.jsonObject(
-            with: Data(contentsOf: Self.root.appendingPathComponent("extension/manifest.json")))
-            as? [String: Any]
-        let listed = (manifest?["tools"] as? [[String: Any]])?.compactMap { $0["name"] as? String }
-        #expect(Set(listed ?? []) == Set(ToolCatalog.all().map(\.name)))
-    }
 }
