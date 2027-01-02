@@ -4,7 +4,7 @@
 
 # apple-image-mcp
 
-A local MCP server, written in Swift on Apple's Image I/O, that lets Claude look inside and work with your image files: read properties and metadata, view, convert, make thumbnails, edit metadata, build animated sequences and spatial photos. It ships as a Claude extension, and each of its 15 tools is a permission switch in Claude.
+A local MCP server, written in Swift on Apple's Image I/O, that lets Claude look inside and work with your image files: read properties and metadata, view, convert, make thumbnails, edit metadata, build animated sequences and spatial photos. It ships as a Claude extension, and each of its 16 tools is a permission switch in Claude.
 
 No network. No Finder. No Apple events. Image I/O only, with no third-party library. Not affiliated with or endorsed by Apple Inc.
 
@@ -12,7 +12,8 @@ No network. No Finder. No Apple events. Image I/O only, with no third-party libr
 
 | Tool | Effect | What it does |
 |---|---|---|
-| `image_status` | read | Reports the folders this server reads, the one it creates files in, and the program's path. Opens no folder. |
+| `image_status` | read | Reports the folders you chose, and the program's path. |
+| `image_choose_folder` | update | Opens the macOS folder panel, where you choose the folders the server may use. |
 | `image_list_type_identifiers` | read | Lists the type identifiers Image I/O reads and writes on this Mac, one page at a time. |
 | `image_get_properties` | read | Reads the property dictionaries of one image file (Exif, GPS, TIFF, IPTC, maker, DNG, animation timing, groups) through a window of text. |
 | `image_list_metadata_tags` | read | Lists the XMP-style metadata tags of one image or of an .xmp sidecar, one page at a time. A value or qualifier list that a page clips is read whole with `item`. |
@@ -32,7 +33,7 @@ Image I/O options keep Apple's constant names without their `kCGImage` prefix an
 
 ## Behaviour worth knowing
 
-- Every tool that writes makes a new file at a path you choose inside `~/Downloads`. An existing file is never replaced: the file is written beside the target and moved into place only if the name is still free.
+- Every tool that writes makes a new file at a path you give. An existing file is never replaced: the file is written beside the target and moved into place only if the name is still free.
 - Every writing tool reads its result back and refuses, writing nothing, when what was asked is not there. Image I/O often accepts a metadata call and keeps the old value (PNG, TIFF, PSD and HEIC keep tags they already hold), and the check is what tells.
 - `image_set_metadata`, `image_set_orientation` and `image_set_date_time` copy the image without re-encoding (`CGImageDestinationCopyImageSource`); this works for JPEG, PNG, TIFF, PSD and HEIC and is refused for AVIF, GIF, JPEG 2000, BMP, OpenEXR and PDF.
 - `image_remove_metadata` re-encodes (`CGImageDestinationAddImageFromSource`), so a lossy type such as JPEG may change its pixels, and auxiliary data is not carried. It compares the result with an encode of the bare pixels and fails if a requested dictionary still holds anything more. PNG and PSD keep IPTC and TIFF values stored in XMP, so asking for those is refused there. GPS exclusion cannot filter location data in a maker note or custom XMP.
@@ -42,16 +43,14 @@ Image I/O options keep Apple's constant names without their `kCGImage` prefix an
 
 ## What it can reach
 
-The server runs inside the macOS App Sandbox, and the sandbox, not the server's own code, decides which files it can reach. It has no setting for folders.
+The server runs inside the macOS App Sandbox and no folder is written into its code or its entitlements. It reaches only the folders you choose, in the macOS folder panel that `image_choose_folder` opens.
 
-- It can read `~/Desktop`, `~/Documents`, `~/Downloads`, `~/Pictures` and `~/Code`.
-- It creates new files only in `~/Downloads`, through the standard entitlement `com.apple.security.files.downloads.read-write`. `~/Pictures` is read through `com.apple.security.assets.pictures.read-only`; Desktop, Documents and Code are read-only home-relative exceptions.
+- A chosen folder is open to the server with everything inside it, for reading and for new files. Choose the narrowest folder that holds what you need.
+- The choice is kept in the server's own sandbox container as a security-scoped bookmark and holds after a restart. To withdraw every choice, delete `chosen-folders.plist` from `~/Library/Containers/codes.eneko.apple-image-mcp/Data/Library/Application Support` and restart Claude.
 - It never overwrites or deletes a file, and never changes its source.
 - It has no network entitlement and sends no Apple event.
 
-The permission macOS asks for is the Files & Folders one, the first time a call reaches `~/Desktop`, `~/Documents` or `~/Downloads`. `~/Pictures` and `~/Code` are not protected by macOS and ask for nothing. If the answer was no, turn the folder on under System Settings → Privacy & Security → Files & Folders → `apple-image-mcp` (add the server with + first if it is not listed); it takes effect at once. Before macOS 27.3 that list cannot be edited, and the only way is Full Disk Access, which is the whole disk.
-
-An error says which of two things refused a path. A refusal by macOS (the sandbox or the privacy permission) names the folders above and says what to do. An ordinary permission error (the file's own mode) says so, and System Settings is not the fix. `image_status` opens no folder, so it never shows a permission dialog, and the server shows none at launch either.
+A call for a file outside the chosen folders changes nothing and says to call `image_choose_folder`, which opens the panel at that file's folder. An ordinary permission error (the file's own mode) says so instead.
 
 ## Log
 
@@ -70,8 +69,6 @@ open -a Claude dist/apple-image-mcp.mcpb
 
 ## Known limits
 
-Run against the packed server, signed with the Developer ID, with invented images in a folder under `~/Code` and one under `~/Pictures`: reading in both, the refusal of a write into either with the folder named, an unknown argument and a missing file. `com.apple.security.assets.pictures.read-only` was seen working. Not run: a read or a write in `~/Desktop`, `~/Documents` or `~/Downloads`, so the macOS permission dialog, the refusal of a denied folder and `com.apple.security.files.downloads.read-write` were not seen working.
-
 Not exercised, because the fixtures were small generated images and no camera files:
 
 - Location removal was proven on JPEG, PNG, TIFF, HEIC and AVIF files drawn for the purpose (location dictionary and tags gone, or the call fails and writes nothing); camera files with location in a maker note or custom XMP are not covered, as Image I/O does not filter them.
@@ -86,7 +83,7 @@ swift build
 swift test
 ```
 
-The tests use images generated in a temporary folder and nothing else; `FolderTests` holds the entitlements, the usage descriptions and the manifest to what this README says. HEIC and AVIF encoding needs the system's image services, so run `swift test` outside a restricted shell.
+The tests use images generated in a temporary folder and nothing else; `FolderTests` holds the entitlements and the manifest to what this README says. `ChosenFoldersTests` proves that neither the code nor the entitlements name a folder of yours. HEIC and AVIF encoding needs the system's image services, so run `swift test` outside a restricted shell.
 
 ## Licence
 

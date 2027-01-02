@@ -6,10 +6,10 @@ import Testing
 @Suite("Catalogue")
 struct CatalogueTests {
 
-    @Test("The catalogue holds the fifteen tools, each named image_ and unique")
+    @Test("The catalogue holds the sixteen tools, each named image_ and unique")
     func names() {
         let names = ToolCatalog.all().map(\.name)
-        #expect(names.count == 15 && Set(names).count == 15)
+        #expect(names.count == 16 && Set(names).count == 16)
         #expect(names.allSatisfy { $0.hasPrefix("image_") })
         for tool in ToolCatalog.all() {
             #expect(tool.description?.isEmpty == false && tool.title?.isEmpty == false)
@@ -34,10 +34,11 @@ struct CatalogueTests {
         }
     }
 
-    @Test("Tools that take output_path write and are not read-only; the others only read")
+    @Test("Tools that take output_path, and the one that chooses folders, are not read-only; the others only read")
     func annotations() {
         for tool in ToolCatalog.all() {
             let writes = ToolCatalog.argumentNames(of: tool.name).contains("output_path")
+                || tool.name.hasSuffix(ChosenFolders.toolSuffix)
             #expect(tool.annotations.readOnlyHint == !writes, "\(tool.name)")
             #expect(tool.annotations.destructiveHint == false, "\(tool.name) never replaces a file")
             #expect(tool.annotations.openWorldHint == false)

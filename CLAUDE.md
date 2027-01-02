@@ -4,7 +4,7 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 ## Data rule
 
-Tests and checks use images generated in a temporary folder or a folder made for the purpose, with invented properties (`ACME`, `user`, `REF-000123`). Never open the owner's real photographs, never point the server at the Photos library or a real folder to try a tool, and delete what a check created. A live check of the signed binary uses invented images in a folder of its own under `~/Code`.
+Tests and checks use images generated in a temporary folder or a folder made for the purpose, with invented properties (`ACME`, `user`, `REF-000123`). Never open the owner's real photographs, never point the server at the Photos library or a real folder to try a tool, and delete what a check created. A live check of the signed binary uses invented images in a folder of its own, chosen in the folder panel.
 
 ## What this is
 
@@ -22,7 +22,7 @@ Not used: `CGAnimateImage*`, incremental sources, raw depth, matte and gain-map 
 
 `Sources/ImageMCPCore` holds everything; `Sources/apple-image-mcp/main.swift` is a launcher, because a test target cannot import an executable target.
 
-- The folders are the sandbox's: `Folders` names the five, `FolderTests` holds them to the entitlements, and no code limits a path. `PathScope` only canonicalises and opens a source to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode). `ScopedPath` and `WriteScopedPath` have `fileprivate` initialisers, so a store method cannot be reached with an unchecked path, and a source cannot stand where an output is required.
+- The folders are the person's choice: `ChosenFolders` opens the panel, keeps the bookmarks and reopens them, and no code or entitlement names one. `PathScope` only canonicalises and opens a source to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode). `ScopedPath` and `WriteScopedPath` have `fileprivate` initialisers, so a store method cannot be reached with an unchecked path, and a source cannot stand where an output is required.
 - The objects of a call are the `path`, `left`, `right`, `paths` and `output_path` it names, found in the arguments by `ImageTools.files`, by file name and path, so a tool cannot leave one out.
 - `SystemImageStore` is the only code that calls Image I/O. `ImageStore` is the seam the tests fake.
 - A write encodes to memory, reads the result back to check it, writes a temporary file beside the target and moves it with `renamex_np(RENAME_EXCL)`, so an existing file is never replaced. `CGImageDestinationCreateWithURL` overwrites and is not used.

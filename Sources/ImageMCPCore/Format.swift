@@ -46,32 +46,21 @@ public struct Format: Sendable {
 
     public func status(
         binaryPath: String, readableTypes: Int, writableTypes: Int,
-        folders: [ReachableFolder] = Folders.reachable()
+        folders: ChosenFolders = .shared
     ) -> String {
-        var text = "Image scope: this server can \(Folders.summary(folders)), fixed by the App Sandbox, and nothing else.\n\n"
-        text += "binary: \(binaryPath)\nprocess: pid \(ProcessInfo.processInfo.processIdentifier)\n"
-        text += "types: \(readableTypes) readable, \(writableTypes) writable\n"
-        text += "\nFolders:\n"
-        text += folders.map { folder in
-            let privacy = folder.isProtectedByPrivacy ? "macOS asks for permission on first use" : "macOS asks for no permission"
-            return "  \(folder.path) — \(folder.access), \(privacy)"
-        }.joined(separator: "\n")
-        text += """
+        """
+        \(folders.summary) image_choose_folder lets the person choose one.
 
+        binary: \(binaryPath)
+        process: pid \(ProcessInfo.processInfo.processIdentifier)
+        types: \(readableTypes) readable, \(writableTypes) writable
 
-            Limits: a call is abandoned after \(Int(ToolCatalog.callTimeout.components.seconds)) \
-            seconds; image_view returns at most \(ToolCatalog.viewByteLimit) bytes and \
-            \(ToolCatalog.viewPixelSizeRange.upperBound) pixels on a side; a result holds at \
-            most \(ToolStandard.longestResult) characters. Every tool that writes makes a new \
-            file and refuses a path that exists.
-
-            Nothing was opened to produce this text, so it shows no permission dialog and cannot say whether \
-            macOS lets this server into a folder. A tool that opens an image reports a refusal with the folder \
-            named; then open System Settings → Privacy & Security → Files & Folders → apple-image-mcp and turn \
-            the folder on (add the server with + first if it is not listed). It takes effect at once. Before \
-            macOS 27.3 that list cannot be edited, and the only way is Full Disk Access, which is the whole disk.
-            """
-        return text
+        Limits: a call is abandoned after \(Int(ToolCatalog.callTimeout.components.seconds)) \
+        seconds; image_view returns at most \(ToolCatalog.viewByteLimit) bytes and \
+        \(ToolCatalog.viewPixelSizeRange.upperBound) pixels on a side; a result holds at \
+        most \(ToolStandard.longestResult) characters. Every tool that writes makes a new \
+        file and refuses a path that exists.
+        """
     }
 
     public func types(

@@ -26,10 +26,11 @@ struct DispatchTests {
         let tools = scopedTools()
         let status = await call(tools, "image_status", [:])
         #expect(!status.isError && status.objects.isEmpty)
-        #expect(status.text.hasPrefix("Image scope: this server can read ~/Desktop, ~/Documents, ~/Code, ~/Pictures and ~/Downloads, and create new files only in ~/Downloads"))
-        #expect(status.text.contains("— read only, macOS asks for no permission"))
-        #expect(status.text.contains("— read and create new files, macOS asks for permission on first use"))
-        #expect(status.text.contains("Files & Folders → apple-image-mcp"))
+        #expect(status.text.contains("No folder is chosen yet") && status.text.contains("image_choose_folder"))
+        let chosen = Format().status(
+            binaryPath: "/b", readableTypes: 1, writableTypes: 1,
+            folders: ChosenFolders(paths: ["/Users/user/Work"], canWrite: true))
+        #expect(chosen.contains("can read and write the folders the person chose: /Users/user/Work."))
         let refused = await call(tools, "image_status", ["limit": 5])
         #expect(refused.isError)
     }
@@ -57,7 +58,7 @@ struct DispatchTests {
         ])
         let sequence = await call(
             tools, "image_create_sequence",
-            ["paths": ["\(pictures)/one.png", "~/Code/two.png"], "output_path": "\(output)/anim.gif", "type": "com.compuserve.gif"])
+            ["paths": ["\(pictures)/one.png", "~/Documents/two.png"], "output_path": "\(output)/anim.gif", "type": "com.compuserve.gif"])
         #expect(Set(sequence.objects.map(\.name)) == ["one.png", "two.png", "anim.gif"])
         let failed = await call(tools, "image_set_orientation", ["path": "\(pictures)/a.jpg", "output_path": "\(output)/b.jpg", "Orientation": 9])
         #expect(failed.isError && failed.failure == "ToolError.badArgument")
