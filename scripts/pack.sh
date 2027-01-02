@@ -19,7 +19,7 @@ BINARY=".build/release/$NAME"
 ARCHS="$(lipo -archs "$BINARY")"
 [ "$ARCHS" = "arm64" ] || { echo "!! expected arm64 only, got: $ARCHS" >&2; exit 1; }
 
-otool -P "$BINARY" | grep -q "UsageDescription" \
+otool -P "$BINARY" | grep -q "CFBundleIdentifier" \
   || { echo "!! Info.plist missing from $BINARY" >&2; exit 1; }
 
 rm -rf "$STAGE/server"
@@ -49,7 +49,7 @@ case "$FLAGS" in
   *) echo "    $FLAGS" ;;
 esac
 
-otool -P "$STAGE/server/$NAME" | grep -q "UsageDescription" \
+otool -P "$STAGE/server/$NAME" | grep -q "CFBundleIdentifier" \
   || { echo "!! Info.plist lost during signing" >&2; exit 1; }
 
 echo "==> Designated requirement"
