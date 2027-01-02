@@ -8,7 +8,7 @@ Tests and checks use images generated in a temporary folder or a folder made for
 
 ## What this is
 
-A local MCP server (Swift 6, stdio transport, macOS 27 or later) over Image I/O: `CGImageSource`, `CGImageDestination`, `CGImageMetadata` and the property constants. No network, no Apple events, **no third-party dependency**: `Package.swift` lists none, and the MCP protocol (JSON-RPC over stdio) is `MCPServer.swift` over Foundation.
+A local MCP server (Swift 6, stdio transport, macOS 27.3 or later) over Image I/O: `CGImageSource`, `CGImageDestination`, `CGImageMetadata` and the property constants. No network, no Apple events, **no third-party dependency**: `Package.swift` lists none, and the MCP protocol (JSON-RPC over stdio) is `MCPServer.swift` over Foundation.
 
 ## Native surface
 
@@ -29,7 +29,7 @@ Not used: `CGAnimateImage*`, incremental sources, raw depth, matte and gain-map 
 - Sizes, ranges and the time limit are constants in `ToolCatalog`, and schemas quote them by interpolation. `Arguments.int`, `optionalQuantity` and `optionalRatio` move a quantity into its range and collect the notice; identifiers and enumerations are refused. `Arguments.requireOnly` refuses an argument the schema does not list, also inside `tags` and `namespaces`.
 - `image_list_metadata_tags` clips a value and a qualifier list to `tagValueWidth` and `tagQualifierWidth` in a page; every row carries an `item` number, and `item` with `field`, `character_offset` and `max_characters` returns that one tag whole in windows. `item` is refused together with `limit` or `offset`.
 - `image_view` shrinks by a quarter until the encoded image is within `viewByteLimit`; the base64 form stays under 1.5 MB.
-- `BoundsTests` holds every notice, bound and length.
+- `BoundsTests` holds the notices and the bounds, and `scripts/check-tools.sh` the lengths of the descriptions.
 
 ## Names
 
@@ -47,7 +47,7 @@ HEIC and AVIF encoding needs the system's image services: run `swift test` outsi
 
 ## Packaging
 
-`extension/manifest.json`, `Resources/Info.plist` and `ImageMCPServer.version` carry the version and must agree; `VersionTests` checks them. The manifest `tools` list must match `ToolCatalog`. The icon is the server's own: `Resources/icon.icon` rendered by Icon Composer's `ictool` to `Resources/icon.png` at 512 pixels. Apple silicon only: `pack.sh` refuses any other architecture.
+`extension/manifest.json`, `Resources/Info.plist` and `ImageMCPServer.version` carry the version and must agree; `VersionTests` checks them. The manifest `tools` list must match `ToolCatalog`; `scripts/check-tools.sh` compares them at packing. The icon is the server's own: `Resources/icon.icon` rendered by Icon Composer's `ictool` to `Resources/icon.png` at 512 pixels. Apple silicon only: `pack.sh` refuses any other architecture.
 
 ## Diagnostics
 

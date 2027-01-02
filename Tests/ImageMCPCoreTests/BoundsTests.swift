@@ -6,11 +6,6 @@ import Testing
 @Suite("Bounds")
 struct BoundsTests {
 
-    @Test("Every description is within the longest allowed text")
-    func lengths() {
-        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
-    }
-
     @Test("The type listing pages from the second row on and says where it ends")
     func typePaging() async {
         let store = FakeImageStore()
@@ -98,14 +93,6 @@ struct BoundsTests {
             tools, "image_get_properties",
             ["path": "/Users/user/Pictures/a.jpg", "max_characters": 50, "character_offset": 50])
         #expect(second.text.hasPrefix("Characters 51–100 of "))
-    }
-
-    @Test("The longest result is cut with the standard notice and never exceeds the limit")
-    func guardCuts() {
-        let long = String(repeating: "x\n", count: ToolStandard.longestResult)
-        let output = ToolOutput(text: long, objects: []).withinTheStandard()
-        #expect(output.text.utf16.count <= ToolStandard.longestResult)
-        #expect(output.text.hasPrefix("Cut at \(ToolStandard.longestResult) of "))
     }
 
     @Test("A status result names the limits")

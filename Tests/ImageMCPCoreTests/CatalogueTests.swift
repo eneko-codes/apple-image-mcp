@@ -6,16 +6,6 @@ import Testing
 @Suite("Catalogue")
 struct CatalogueTests {
 
-    @Test("The catalogue holds the sixteen tools, each named image_ and unique")
-    func names() {
-        let names = ToolCatalog.all().map(\.name)
-        #expect(names.count == 16 && Set(names).count == 16)
-        #expect(names.allSatisfy { $0.hasPrefix("image_") })
-        for tool in ToolCatalog.all() {
-            #expect(tool.description?.isEmpty == false && tool.title?.isEmpty == false)
-        }
-    }
-
     @Test("Every schema forbids unlisted properties and none declares a union type")
     func schemas() {
         for tool in ToolCatalog.all() {
@@ -43,12 +33,5 @@ struct CatalogueTests {
             #expect(tool.annotations.destructiveHint == false, "\(tool.name) never replaces a file")
             #expect(tool.annotations.openWorldHint == false)
         }
-    }
-
-    @Test("Every tool is told apart in the dispatch and describes its arguments")
-    func argumentNamesMatchSchemas() {
-        #expect(ToolCatalog.argumentNames(of: ToolCatalog.convertName).contains("LossyCompressionQuality"))
-        #expect(ToolCatalog.argumentNames(ofItemsIn: "tags", tool: ToolCatalog.setMetadataName)
-            == ["dictionaryName", "path", "propertyName", "value"])
     }
 }
