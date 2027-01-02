@@ -10,8 +10,6 @@ Tests and checks use images generated in a temporary folder or a folder made for
 
 A local MCP server (Swift 6, stdio transport, macOS 27 or later) over Image I/O: `CGImageSource`, `CGImageDestination`, `CGImageMetadata` and the property constants. No network, no Apple events, **no third-party dependency**: `Package.swift` lists none, and the MCP protocol (JSON-RPC over stdio) is `MCPServer.swift` over Foundation.
 
-`MCPServer.swift`, `Value.swift`, `ToolStandard.swift`, `UserHome.swift`, `scripts/check-sandbox.sh` and the tests `MCPProtocolTests.swift`, `ToolStandardTests.swift` and `UserHomeTests.swift` are identical in every one of the owner's MCP servers (the tests differ only in their `@testable import`). A change to one is made to every copy in the same piece of work.
-
 ## Native surface
 
 Used: type identifiers, source properties and metadata, thumbnails, auxiliary data info, destinations with `AddImageFromSource`, `AddImage`, `SetProperties`, `CopyImageSource`, `CGImageMetadata` tags and namespaces, XMP packets.
@@ -22,7 +20,7 @@ Not used: `CGAnimateImage*`, incremental sources, raw depth, matte and gain-map 
 
 `Sources/ImageMCPCore` holds everything; `Sources/apple-image-mcp/main.swift` is a launcher, because a test target cannot import an executable target.
 
-- The folders are the person's choice: `ChosenFolders` opens the panel, keeps the bookmarks and reopens them, and no code or entitlement names one. `PathScope` only canonicalises and opens a source to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode). `ScopedPath` and `WriteScopedPath` have `fileprivate` initialisers, so a store method cannot be reached with an unchecked path, and a source cannot stand where an output is required.
+- The folders are the person's choice: `ChosenFolders` opens the panel, keeps the bookmarks and reopens them, and no code or entitlement names one. `PathScope` only canonicalises and opens a source to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode). `ScopedPath` and `WriteScopedPath` have `fileprivate` initialisers, so a store method cannot be reached with an unchecked path, and a source cannot stand where an output is required. `PathScope` also follows Finder aliases with `FinderAlias`, before canonicalising, in every source and in the parent folders of an `output_path`; an alias at the output name is never followed.
 - The objects of a call are the `path`, `left`, `right`, `paths` and `output_path` it names, found in the arguments by `ImageTools.files`, by file name and path, so a tool cannot leave one out.
 - `SystemImageStore` is the only code that calls Image I/O. `ImageStore` is the seam the tests fake.
 - A write encodes to memory, reads the result back to check it, writes a temporary file beside the target and moves it with `renamex_np(RENAME_EXCL)`, so an existing file is never replaced. `CGImageDestinationCreateWithURL` overwrites and is not used.
@@ -49,8 +47,8 @@ HEIC and AVIF encoding needs the system's image services: run `swift test` outsi
 
 ## Packaging
 
-`extension/manifest.json`, `Resources/Info.plist` and `ImageMCPServer.version` carry the version and must agree; `VersionTests` checks them. The manifest `tools` list must match `ToolCatalog`. The icon is the server's own: `Resources/icon.icon` rendered by Icon Composer's `ictool` to `Resources/icon.png` at 512 pixels. Apple silicon only: `pack.sh` refuses any other architecture. Releases carry source only; never attach or publish a signed binary.
+`extension/manifest.json`, `Resources/Info.plist` and `ImageMCPServer.version` carry the version and must agree; `VersionTests` checks them. The manifest `tools` list must match `ToolCatalog`. The icon is the server's own: `Resources/icon.icon` rendered by Icon Composer's `ictool` to `Resources/icon.png` at 512 pixels. Apple silicon only: `pack.sh` refuses any other architecture.
 
 ## Diagnostics
 
-Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`. Log a fixed event, the tool name, the error's kind and a duration; never an argument, a path or a result. The per-call log is `CallLog`.
+Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`. The per-call log is `CallLog`.
